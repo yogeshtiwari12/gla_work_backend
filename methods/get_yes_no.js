@@ -1,5 +1,6 @@
-import UserBasicData from "../models/user_basic_data.js";
 import Meeting from "../models/meeting_model.js";
+import UserBasicData from "../models/user_basic_data.js";
+import usermodelExport from "../models/user_deatils.js";
 
 export const getMeetingdata = async(req, res) => {
 
@@ -7,7 +8,7 @@ export const getMeetingdata = async(req, res) => {
         const allMeetings = await Meeting.find({});
         const allUsers = await UserBasicData.find({});
 
-        const meetings = [];
+        let meetings = [];
 
         for (const meeting of allMeetings) {
             const meetingId = meeting.meeting_id;
@@ -30,25 +31,27 @@ export const getMeetingdata = async(req, res) => {
                     department: user.department
                 }));
 
-            // Only push meetings with at least one participant
-            if (yes_participants.length > 0 || no_participants.length > 0) {
-                meetings.push({
-                    meetingId,
-                    meetingDetails: {
-                        title: meeting.meetingTitle,
-                        description: meeting.meetingDescription,
-                        organizer: meeting.meetingOrganizer,
-                        date: meeting.meetingDate.toISOString().split('T')[0],
-                        time: meeting.meetingTime.meetingStart + ' - ' + meeting.meetingTime.meetingFinish,
-                        location: meeting.meetingLocation
-                    },
-                    meetingData: {
-                        available_participants: yes_participants,
-                        not_available_participants: no_participants
-                    }
-                });
-            }
+            meetings.push({
+                id: meeting._id,
+                meetingId,
+                meetingDetails: {
+                    title: meeting.meetingTitle,
+                    description: meeting.meetingDescription,
+                    organizer: meeting.meetingOrganizer,
+                    date: meeting.meetingDate.toISOString().split('T')[0],
+                    time: meeting.meetingTime.meetingStart + ' - ' + meeting.meetingTime.meetingFinish,
+                    location: meeting.meetingLocation
+                },
+                meetingData: {
+                    available_participants: yes_participants,
+                    not_available_participants: no_participants
+                },
+                createdAt: meeting.createdAt
+            });
         }
+
+   
+        meetings.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
         res.status(200).json({
             message: "Meeting Data",
